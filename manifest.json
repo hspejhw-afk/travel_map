@@ -1,0 +1,18 @@
+{
+ "name": "여행 사진 지도",
+ "short_name": "여행 사진 지도",
+ "lang": "ko",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#1b7fa6",
+ "theme_color": "#1b7fa6",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

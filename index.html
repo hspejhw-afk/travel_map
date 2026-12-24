@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>여행 사진 지도</title>
+<meta name="description" content="한국 195개 시군구 지도에 여행 사진을 채우는 웹앱">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#1b7fa6">
+</head>
+<body>
+<header class="top">
+  <h1>여행 사진 지도</h1>
+</header>
+<main>
+  <section class="stage" aria-label="지도">
+    <canvas id="map" role="img" aria-label="한국 시군구 지도. 지역은 목록에서도 고를 수 있습니다."></canvas>
+    <div class="zoom">
+      <button id="zin" aria-label="확대">+</button>
+      <button id="zout" aria-label="축소">−</button>
+      <button id="zfit">전국</button>
+    </div>
+    <p id="wait" class="wait">지도를 불러오는 중</p>
+  </section>
+  <aside>
+    <p id="banner" class="banner" hidden></p>
+    <nav id="maps" aria-label="지도 고르기"></nav>
+    <div class="score"><strong id="cnt">0</strong><span>/ 195곳</span><span id="pcnt"></span><i><b id="bar"></b></i></div>
+    <div class="acts">
+      <button id="add" class="main">사진 여러 장 넣기</button>
+      <button id="save">이미지로 저장</button>
+    </div>
+    <p class="hint" id="addhint">한 지역에 9장까지 넣을 수 있고, 지도에서 칸을 나눠 모두 보입니다. 촬영 위치가 있는 사진은 지역을 자동으로 찾습니다. 휴대폰에서 위치가 빠지면 <button id="addraw" class="link">원본 파일에서 고르기</button>를 써 보세요. iPhone은 사진 선택 창의 ‘옵션’에서 ‘위치’를 켜세요.</p>
+    <div id="mapinfo" class="info" hidden></div>
+    <label class="find" for="q">지역 찾기<input id="q" type="search" placeholder="예: 강릉, 중구" autocomplete="off"></label>
+    <div id="list"></div>
+    <p class="src">경계: 통계청 통계지리정보서비스(SGIS)가 공공누리 제1유형으로 개방한 행정동 경계를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>가 가공(CC BY 4.0). 2026년 10월 1일 기준이며, 일반구는 시로, 부산·대구·광주·대전·울산의 구·군은 광역시로 합치고 해안선을 단순하게 줄였습니다. 울릉도와 독도는 위치를 옮겨 그렸고 독도는 크게 그렸습니다.</p>
+  </aside>
+</main>
+
+<dialog id="ed" aria-labelledby="edname">
+  <header><h2 id="edname"></h2><button class="x" data-close aria-label="닫기">×</button></header>
+  <p id="edby" class="hint"></p>
+  <canvas id="ec" role="img" aria-label="지역 모양에 맞춘 사진 미리보기"></canvas>
+  <div id="strip" hidden></div>
+  <div id="edempty"><button id="edpick" class="main">사진 고르기</button></div>
+  <div id="edform">
+    <p class="hint" id="edtip">사진을 끌어서 위치를 맞추세요.</p>
+    <div class="acts" id="efit"><button id="efill">지역에 꽉 채우기</button><button id="ewhole">사진 전체 보이기</button><button id="eturn">90° 돌리기</button></div>
+    <div class="acts" id="eone"><button id="efirst">앞 칸으로</button><button id="eswap">바꾸기</button><button id="eout">이 사진 빼기</button></div>
+    <label for="ez">크기<input id="ez" type="range" min="-3" max="3" step="0.01"></label>
+    <label for="er">회전<input id="er" type="range" min="-180" max="180" step="1"></label>
+    <label for="edate">이 사진을 찍은 날<input id="edate" type="date"></label>
+    <label for="ememo">지역 메모<input id="ememo" type="text" maxlength="80" placeholder="한 줄로 남기기"></label>
+    <div class="acts" id="edo"><button id="esave" class="main">저장</button><button id="emore">+ 사진 추가</button><button id="edel" class="bad">지우기</button></div>
+  </div>
+</dialog>
+
+<dialog id="tray" aria-labelledby="trayname">
+  <header><h2 id="trayname">사진 확인</h2><button class="x" data-close aria-label="닫기">×</button></header>
+  <p id="traymsg" class="hint" role="status"></p>
+  <div id="rows"></div>
+  <div class="acts"><button id="apply" class="main">지도에 채우기</button></div>
+</dialog>
+
+<dialog id="nm" aria-labelledby="nmname">
+  <header><h2 id="nmname">공동 지도 만들기</h2><button class="x" data-close aria-label="닫기">×</button></header>
+  <form id="nmform">
+    <label for="nmin">지도 이름<input id="nmin" type="text" maxlength="30" required placeholder="예: 우리 가족 지도"></label>
+    <p class="hint">만든 뒤 초대 링크를 보내면 받은 사람도 이 지도를 보고 고칠 수 있습니다.</p>
+    <div class="acts"><button class="main" id="nmok">만들기</button></div>
+  </form>
+</dialog>
+
+<input id="fmany" type="file" accept="image/*" multiple hidden>
+<input id="fraw" type="file" multiple hidden>
+<input id="fone" type="file" accept="image/*" multiple hidden>
+<input id="fswap" type="file" accept="image/*" hidden>
+<p id="toast" role="status" hidden></p>
+<script src="exifr.js"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="server.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
