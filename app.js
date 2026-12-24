@@ -348,7 +348,7 @@ function list() {
   if (!box.children.length) box.append(el('p', { className: 'hint', textContent: '그런 이름의 지역이 없습니다.' }));
 }
 function refresh() {
-  $('cnt').textContent = cells.size; const n = [...cells.values()].reduce((a, c) => a + total(c), 0); $('pcnt').textContent = n ? `사진 ${n}장` : ''; $('bar').style.width = (R.length ? cells.size / R.length * 100 : 0) + '%';
+  $('cnt').textContent = cells.size; const done = R.length ? cells.size / R.length * 100 : 0; $('pcnt').textContent = `완성률 ${+done.toFixed(1)}%`; $('bar').style.width = done + '%';
   $('add').hidden = $('addhint').hidden = !canEdit(); $('save').disabled = !cells.size;
   maps(); info(); list(); redraw();
 }
